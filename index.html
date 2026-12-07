@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jardín Pixel & Pokémon: Arma tu Ramo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías Retro Pixel Art (Press Start 2P & VT323) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       ESTÉTICA RETRO POKÉMON GBA / NDS (PIXEL ART CRISP)
+       ========================================================================== */
+    :root {
+      --pk-cream: #fffdf5;
+      --pk-border-dark: #2c243b;
+      --pk-border-mid: #6b5b7b;
+      --pk-red: #e63946;
+      --pk-gold: #ffb703;
+      --pk-grass-1: #7ec850;
+      --pk-grass-2: #5ea338;
+      --pk-sky: #90e0ef;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'VT323', monospace;
+      color: var(--pk-border-dark);
+      background-color: #8ce0ff;
+    }
+
+    .font-pixel-title {
+      font-family: 'Press Start 2P', monospace;
+      line-height: 1.45;
+    }
+
+    .font-pixel-body {
+      font-family: 'VT323', monospace;
+      line-height: 1.25;
+    }
+
+    /* Cuadro de diálogo estilo Pokémon clásico con doble borde pixelado */
+    .poke-box {
+      background-color: #fffdf5;
+      border: 4px solid #2c243b;
+      box-shadow:
+        inset 0 0 0 4px #e8dcc5,
+        0 6px 0 rgba(44, 36, 59, 0.35);
+      position: relative;
+    }
+
+    /* Botones estilo menú GBA */
+    .poke-btn {
+      background-color: #e63946;
+      color: #ffffff;
+      border: 4px solid #2c243b;
+      box-shadow:
+        inset -3px -3px 0 #a8202c,
+        inset 3px 3px 0 #ff7582,
+        0 5px 0 #2c243b;
+      transition: transform 0.08s steps(2);
+      cursor: pointer;
+    }
+
+    .poke-btn:hover {
+      background-color: #f04654;
+      transform: translateY(-2px);
+    }
+
+    .poke-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset 2px 2px 0 #a8202c,
+        0 2px 0 #2c243b;
+    }
+
+    .poke-btn-secondary {
+      background-color: #fff3d6;
+      color: #2c243b;
+      border: 4px solid #2c243b;
+      box-shadow:
+        inset -3px -3px 0 #d9c298,
+        inset 3px 3px 0 #ffffff,
+        0 4px 0 #2c243b;
+      transition: transform 0.08s steps(2);
+      cursor: pointer;
+    }
+
+    .poke-btn-secondary:hover {
+      background-color: #ffe8b3;
+    }
+
+    .poke-btn-secondary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #2c243b;
+    }
+
+    /* Animaciones por pasos (steps) estilo 8-bit */
+    @keyframes pixelCloudMove {
+      0% { transform: translateX(-140px); }
+      100% { transform: translateX(calc(100vw + 140px)); }
+    }
+
+    @keyframes pixelBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes pixelPop {
+      0% { transform: scale(0); }
+      60% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes pixelShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px) rotate(-3deg); }
+      50% { transform: translateX(6px) rotate(3deg); }
+      75% { transform: translateX(-4px); }
+    }
+
+    @keyframes lidFlyPixel {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      40% { transform: translateY(-85px) rotate(-12deg); opacity: 1; }
+      100% { transform: translateY(-240px) translateX(70px) rotate(-30deg); opacity: 0; }
+    }
+
+    @keyframes bouquetRisePixel {
+      0% { transform: translateY(115px) scale(0.3); opacity: 0; }
+      60% { transform: translateY(-12px) scale(1.05); opacity: 1; }
+      100% { transform: translateY(0px) scale(1); opacity: 1; }
+    }
+
+    @keyframes blinkArrow {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .pixel-cloud {
+      position: absolute;
+      pointer-events: none;
+      animation: pixelCloudMove linear infinite;
+    }
+
+    .flower-pixel-node {
+      position: absolute;
+      cursor: pointer;
+      animation: pixelPop 0.35s steps(4) forwards;
+      z-index: 20;
+    }
+
+    .flower-pixel-node:hover {
+      transform: scale(1.12);
+      filter: drop-shadow(0 0 6px #fff3b0);
+    }
+
+    .pixel-bob {
+      animation: pixelBob 0.9s steps(2) infinite;
+    }
+
+    .poke-sprite-btn {
+      position: absolute;
+      cursor: pointer;
+      z-index: 18;
+      transition: transform 0.1s steps(2);
+    }
+
+    .poke-sprite-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .poke-sprite-btn:active {
+      transform: scale(0.92);
+    }
+
+    .shake-pixel {
+      animation: pixelShake 0.35s steps(4);
+    }
+
+    .lid-pixel-opened {
+      animation: lidFlyPixel 0.85s steps(10) forwards;
+    }
+
+    .bouquet-pixel-risen {
+      animation: bouquetRisePixel 0.95s steps(10) forwards;
+    }
+
+    .dialog-arrow {
+      animation: blinkArrow 0.8s infinite;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden select-none">
+
+  <!-- ==========================================================================
+       FONDO PRADERA PIXEL ART (CIELO, NUBES CUADRICULADAS, ÁRBOLES Y CAMINO)
+       ========================================================================== -->
+  <div id="pixel-world-bg" class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <!-- Cielo degradado por bandas retro -->
+    <div class="w-full h-[38%] bg-gradient-to-b from-[#72d6ff] via-[#9be5ff] to-[#c7f2ff]"></div>
+
+    <!-- Sol Pixelado -->
+    <svg class="absolute top-5 right-7 w-20 h-20 md:w-24 md:h-24" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="5" y="2" width="6" height="12" fill="#ffe169" />
+      <rect x="2" y="5" width="12" height="6" fill="#ffe169" />
+      <rect x="3" y="3" width="10" height="10" fill="#ffd000" />
+      <rect x="5" y="5" width="6" height="6" fill="#fff3b0" />
+    </svg>
+
+    <!-- Nubes Pixeladas -->
+    <svg class="pixel-cloud top-8 w-28 h-14" style="animation-duration: 46s; animation-delay: -4s;" viewBox="0 0 20 10" shape-rendering="crispEdges">
+      <rect x="5" y="2" width="8" height="2" fill="#ffffff" />
+      <rect x="3" y="4" width="14" height="3" fill="#ffffff" />
+      <rect x="1" y="6" width="18" height="3" fill="#e6f7ff" />
+    </svg>
+    <svg class="pixel-cloud top-20 w-36 h-16" style="animation-duration: 60s; animation-delay: -26s;" viewBox="0 0 20 10" shape-rendering="crispEdges">
+      <rect x="6" y="1" width="7" height="2" fill="#ffffff" />
+      <rect x="3" y="3" width="13" height="3" fill="#ffffff" />
+      <rect x="1" y="5" width="18" height="4" fill="#e6f7ff" />
+    </svg>
+
+    <!-- Pradera Verde Pixelada -->
+    <div class="relative w-full h-[62%] bg-[#7ec850] border-t-4 border-[#4b8b3b]">
+      <!-- Textura de césped pixelado y sendero de tierra -->
+      <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 160 100" shape-rendering="crispEdges">
+        <!-- Franjas de hierba -->
+        <rect x="0" y="0" width="160" height="8" fill="#95d966" />
+        <rect x="0" y="38" width="160" height="14" fill="#72ba46" />
+        <rect x="0" y="76" width="160" height="24" fill="#65ab3c" />
+
+        <!-- Sendero de tierra estilo Ruta Pokémon -->
+        <rect x="0" y="48" width="160" height="12" fill="#e6ccb2" />
+        <rect x="0" y="47" width="160" height="2" fill="#b08968" />
+        <rect x="0" y="60" width="160" height="2" fill="#b08968" />
+        <!-- Piedritas en el camino -->
+        <rect x="18" y="52" width="3" height="2" fill="#ddb892" />
+        <rect x="55" y="55" width="4" height="2" fill="#ddb892" />
+        <rect x="112" y="51" width="3" height="2" fill="#ddb892" />
+        <rect x="142" y="56" width="4" height="2" fill="#ddb892" />
+      </svg>
+
+      <!-- Árboles estilo Pokémon GBA en los bordes superiores de la pradera -->
+      <div id="pixel-trees-row" class="absolute -top-12 left-0 w-full flex justify-between px-2 md:px-10 opacity-95"></div>
+      <!-- Mata de hierba alta animada -->
+      <div id="tall-grass-patches" class="absolute inset-0"></div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       BOTÓN DE SONIDO 8-BIT GLOBAL
+       ========================================================================== -->
+  <div class="fixed top-3 right-3 z-50">
+    <button id="btn-sound" title="Activar/Silenciar audio 8-bit"
+      class="poke-btn-secondary w-11 h-11 flex items-center justify-center">
+      <svg id="icon-sound-on" class="w-6 h-6" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="6" width="3" height="4" fill="#2c243b" />
+        <rect x="5" y="4" width="2" height="8" fill="#2c243b" />
+        <rect x="7" y="2" width="2" height="12" fill="#2c243b" />
+        <rect x="11" y="5" width="2" height="6" fill="#e63946" />
+        <rect x="14" y="3" width="2" height="10" fill="#e63946" />
+      </svg>
+      <svg id="icon-sound-off" class="w-6 h-6 hidden" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="6" width="3" height="4" fill="#8d8199" />
+        <rect x="5" y="4" width="2" height="8" fill="#8d8199" />
+        <rect x="7" y="2" width="2" height="12" fill="#8d8199" />
+        <rect x="11" y="5" width="2" height="2" fill="#e63946" />
+        <rect x="14" y="5" width="2" height="2" fill="#e63946" />
+        <rect x="12.5" y="7" width="2" height="2" fill="#e63946" />
+        <rect x="11" y="9" width="2" height="2" fill="#e63946" />
+        <rect x="14" y="9" width="2" height="2" fill="#e63946" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- ==========================================================================
+       PANTALLA 1: PANTALLA DE TÍTULO ESTILO POKÉMON GBA
+       ========================================================================== -->
+  <section id="screen-start" class="relative z-30 w-full h-full flex flex-col items-center justify-center p-4">
+    <div class="poke-box max-w-md w-full p-5 md:p-7 text-center">
+      <!-- Emblema Pokébola + Flor Gracidea Pixel -->
+      <div class="flex items-center justify-center gap-3 mb-3" id="start-pixel-emblem"></div>
+
+      <div class="inline-block px-2.5 py-1 bg-[#2c243b] text-[#ffd166] font-pixel-title text-[9px] md:text-[10px] mb-3">
+        EDICIÓN ESPECIAL 8-BIT
+      </div>
+
+      <h1 class="font-pixel-title text-base md:text-xl text-[#2c243b] mb-3">
+        JARDÍN PIXEL<br/>
+        <span class="text-[#e63946]">&amp; POKÉMON</span>
+      </h1>
+
+      <p class="font-pixel-body text-xl md:text-2xl text-[#4a3f55] mb-4">
+        ¡Explora la pradera junto a minis Pokémon, recolecta las <strong>7 flores pixeladas</strong> y abre tu cajita sorpresa!
+      </p>
+
+      <!-- Input para dedicatoria personalizada -->
+      <div class="bg-[#f5ebd6] border-2 border-[#2c243b] p-3 mb-5 text-left">
+        <label for="input-dedication-start" class="block font-pixel-title text-[9px] text-[#2c243b] mb-2">
+          ✎ DEDICATORIA DE LA TARJETA:
+        </label>
+        <input id="input-dedication-start" type="text" maxlength="95"
+          placeholder="Ej. ¡Para ti, con mucho cariño!"
+          class="w-full px-2.5 py-1.5 bg-white border-2 border-[#2c243b] font-pixel-body text-xl text-[#2c243b] focus:outline-none focus:bg-[#fffdf0]" />
+      </div>
+
+      <button id="btn-start-game" class="poke-btn w-full py-3.5 px-4 font-pixel-title text-xs md:text-sm flex items-center justify-center gap-2">
+        <span class="dialog-arrow">▶</span>
+        <span>COMENZAR AVENTURA</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       PANTALLA 2: PRADERA PIXELADA Y RECOLECCIÓN
+       ========================================================================== -->
+  <section id="screen-garden" class="hidden relative z-20 w-full h-full flex flex-col justify-between">
+    <!-- HUD Superior estilo Mochila / Pokédex de Flores -->
+    <header class="w-full pt-2.5 px-2.5 pr-16 md:px-6 md:pt-3 z-30 flex flex-col items-center">
+      <div class="poke-box px-3 py-2 md:px-4 md:py-2.5 max-w-2xl w-full">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="font-pixel-title text-[9px] md:text-[11px] text-[#2c243b] flex items-center gap-1.5">
+            <span class="text-[#e63946]">♦</span> RAMO PIXEL
+          </span>
+          <span id="flower-counter" class="font-pixel-title text-[10px] md:text-xs px-2 py-0.5 bg-[#2c243b] text-[#ffd166]">
+            0/7
+          </span>
+        </div>
+
+        <!-- 7 Ranuras de Flores Pixeladas -->
+        <div id="basket-slots" class="grid grid-cols-7 gap-1 md:gap-2"></div>
+      </div>
+    </header>
+
+    <!-- Campo interactivo del Jardín -->
+    <main id="garden-field" class="relative flex-1 w-full overflow-hidden">
+      <!-- Capa de Pokémon amigos en el jardín -->
+      <div id="pokemon-layer" class="absolute inset-0"></div>
+      <!-- Capa de las 7 Flores Pixeladas -->
+      <div id="flowers-layer" class="absolute inset-0"></div>
+      <!-- Capa de efectos especiales (chispas, corazones, vuelos) -->
+      <div id="fx-layer" class="fixed inset-0 pointer-events-none z-40"></div>
+    </main>
+
+    <!-- Cuadro de Diálogo Pokémon Inferior -->
+    <footer class="p-2.5 md:p-4 z-30 flex justify-center">
+      <div class="poke-box max-w-2xl w-full px-4 py-2.5 md:py-3 flex items-center justify-between gap-3">
+        <p id="poke-dialog-text" class="font-pixel-body text-xl md:text-2xl text-[#2c243b]">
+          ¡Toca las flores para recogerlas o saluda a los Pokémon!
+        </p>
+        <span class="dialog-arrow font-pixel-title text-xs text-[#e63946] shrink-0">▼</span>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ==========================================================================
+       PANTALLA 3: CAJITA SORPRESA PIXELADA Y RAMO FINAL
+       ========================================================================== -->
+  <section id="screen-gift" class="hidden relative z-30 w-full h-full flex flex-col items-center justify-center p-3 md:p-4 overflow-y-auto no-scrollbar">
+    <!-- Canvas para confeti pixelado -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40"></canvas>
+
+    <div class="max-w-lg w-full flex flex-col items-center justify-center my-auto relative z-30">
+
+      <!-- Instrucción superior antes de abrir la caja -->
+      <div id="gift-prompt" class="poke-box px-4 py-3 mb-4 text-center w-full max-w-sm">
+        <div class="font-pixel-title text-[10px] text-[#e63946] mb-1">¡RAMO COMPLETADO!</div>
+        <p id="tap-instruction" class="font-pixel-body text-xl md:text-2xl text-[#2c243b]">
+          Toca la Poké-Cajita para abrirla (0/3)
+        </p>
+        <!-- Barra de progreso estilo HP Pokémon -->
+        <div class="w-full h-4 bg-[#2c243b] p-0.5 mt-2">
+          <div id="box-progress-bar" class="h-full bg-[#38b000] w-0 transition-all duration-200"></div>
+        </div>
+      </div>
+
+      <!-- ESCENARIO DE LA CAJITA Y CELEBRACIÓN POKÉMON -->
+      <div id="gift-stage" class="relative w-80 h-80 md:w-96 md:h-96 flex items-end justify-center cursor-pointer select-none">
+
+        <!-- Destello pixelado detrás del ramo al abrir -->
+        <div id="magic-halo" class="hidden absolute top-4 w-64 h-64 bg-[#fff3b0]/70 border-4 border-dashed border-[#ffb703] animate-pulse"></div>
+
+        <!-- RAMO DE 7 FLORES PIXELADAS (Emerge de la cajita) -->
+        <div id="bouquet-container" class="hidden absolute bottom-20 md:bottom-24 z-20 w-64 md:w-72 pointer-events-none"></div>
+
+        <!-- Pikachu celebrando a la izquierda -->
+        <div id="celebrate-pikachu" class="absolute bottom-4 left-1 md:left-3 z-30 w-16 h-16 md:w-20 md:h-20 pixel-bob pointer-events-none"></div>
+
+        <!-- Shaymin celebrando a la derecha -->
+        <div id="celebrate-shaymin" class="absolute bottom-4 right-1 md:right-3 z-30 w-16 h-16 md:w-20 md:h-20 pixel-bob pointer-events-none" style="animation-delay: 0.45s;"></div>
+
+        <!-- BASE DE LA POKÉ-CAJITA REGALO PIXEL ART -->
+        <svg id="gift-box-base" class="relative z-30 w-48 h-36 md:w-56 md:h-40" viewBox="0 0 24 18" shape-rendering="crispEdges">
+          <!-- Contorno negro -->
+          <rect x="2" y="2" width="20" height="15" fill="#2c243b" />
+          <!-- Interior oscuro -->
+          <rect x="3" y="2" width="18" height="2" fill="#590d22" />
+          <!-- Cuerpo rojo Poké-regalo -->
+          <rect x="3" y="4" width="18" height="12" fill="#e63946" />
+          <!-- Sombra derecha -->
+          <rect x="18" y="4" width="3" height="12" fill="#b5172c" />
+          <!-- Listón dorado vertical -->
+          <rect x="10" y="4" width="4" height="12" fill="#ffb703" />
+          <rect x="11" y="4" width="1" height="12" fill="#ffe169" />
+          <!-- Brillo lateral -->
+          <rect x="4" y="6" width="1" height="8" fill="#ff8fa3" />
+        </svg>
+
+        <!-- TAPA DE LA CAJITA CON MOÑO DORADO PIXEL ART -->
+        <svg id="gift-box-lid" class="absolute bottom-32 md:bottom-36 z-30 w-52 h-24 md:w-60 md:h-28 origin-bottom-right" viewBox="0 0 26 12" shape-rendering="crispEdges">
+          <!-- Moño dorado pixelado -->
+          <rect x="7" y="1" width="4" height="4" fill="#2c243b" />
+          <rect x="15" y="1" width="4" height="4" fill="#2c243b" />
+          <rect x="8" y="2" width="3" height="2" fill="#ffb703" />
+          <rect x="15" y="2" width="3" height="2" fill="#ffb703" />
+          <rect x="11" y="2" width="4" height="3" fill="#2c243b" />
+          <rect x="12" y="3" width="2" height="2" fill="#ffe169" />
+          <!-- Tapa -->
+          <rect x="1" y="5" width="24" height="6" fill="#2c243b" />
+          <rect x="2" y="6" width="22" height="4" fill="#ff4d5e" />
+          <!-- Listón en tapa -->
+          <rect x="11" y="6" width="4" height="4" fill="#ffb703" />
+        </svg>
+      </div>
+
+      <!-- TARJETA DEDICATORIA FINAL ESTILO POKÉMON -->
+      <div id="final-card-panel" class="hidden w-full mt-2 poke-box p-4 md:p-5 text-center transition-all duration-500 opacity-0 translate-y-3">
+        <div class="font-pixel-title text-[10px] text-[#e63946] mb-2">
+          ♥ MENSAJE ESPECIAL ♥
+        </div>
+
+        <p id="dedication-display" class="font-pixel-body text-2xl md:text-3xl text-[#2c243b] my-2 px-1">
+          "Feliz cumpleaños, te quiero muchisimo y espero que no lo olvides, este es un pequeño detalle para ti."
+        </p>
+
+        <!-- Editor rápido -->
+        <div id="dedication-editor" class="hidden mt-2 mb-3">
+          <input id="input-dedication-final" type="text" maxlength="95"
+            class="w-full px-2.5 py-1.5 bg-white border-2 border-[#2c243b] font-pixel-body text-xl text-center text-[#2c243b] focus:outline-none" />
+          <button id="btn-save-dedication" class="poke-btn mt-2 px-4 py-1.5 font-pixel-title text-[9px]">
+            GUARDAR TEXTO
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-3">
+          <button id="btn-edit-dedication" class="poke-btn-secondary px-3 py-2 font-pixel-title text-[9px]">
+            ✎ EDITAR TEXTO
+          </button>
+          <button id="btn-replay" class="poke-btn px-4 py-2 font-pixel-title text-[9px]">
+            ▶ OTRO RAMO
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       SCRIPT: SPRITES PIXEL ART, MOTOR CHIPTUNE 8-BIT Y LÓGICA DEL JUEGO
+       ========================================================================== -->
+  <script>
+    /**
+     * 1. MOTOR DE SONIDO CHIPTUNE 8-BIT (WEB AUDIO API)
+     * Usa ondas cuadradas (square) y triangulares (triangle) auténticas de Game Boy.
+     */
+    class ChiptuneEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playTone(freq, type = 'square', duration = 0.12, delay = 0, vol = 0.09) {
+        if (this.muted) return;
+        try {
+          this.init();
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + duration + 0.01);
+        } catch (e) {}
+      }
+
+      // Efecto clásico de recoger objeto en Pokémon (dos notas rápidas)
+      playItemGet(step = 0) {
+        const base = 523.25 + step * 45;
+        this.playTone(base, 'square', 0.09, 0, 0.08);
+        this.playTone(base * 1.5, 'square', 0.22, 0.08, 0.09);
+      }
+
+      // Grito/saludo tierno 8-bit al tocar un Pokémon
+      playPokeCry(pitch = 1) {
+        this.playTone(440 * pitch, 'triangle', 0.08, 0, 0.12);
+        this.playTone(660 * pitch, 'square', 0.09, 0.07, 0.07);
+        this.playTone(880 * pitch, 'triangle', 0.14, 0.14, 0.10);
+      }
+
+      // Toque de carga en la Poké-Cajita
+      playBoxCharge(tap) {
+        const f = 330 + tap * 110;
+        this.playTone(f, 'square', 0.12, 0, 0.09);
+      }
+
+      // Fanfarria retro estilo "¡Has obtenido un objeto clave!"
+      playFanfare() {
+        const melody = [
+          { f: 523.25, d: 0.11, t: 0.00 }, // C5
+          { f: 523.25, d: 0.11, t: 0.12 }, // C5
+          { f: 523.25, d: 0.11, t: 0.24 }, // C5
+          { f: 659.25, d: 0.22, t: 0.36 }, // E5
+          { f: 587.33, d: 0.14, t: 0.60 }, // D5
+          { f: 659.25, d: 0.14, t: 0.76 }, // E5
+          { f: 783.99, d: 0.45, t: 0.92 }  // G5
+        ];
+        melody.forEach(n => this.playTone(n.f, 'square', n.d, n.t, 0.09));
+      }
+    }
+
+    const chiptune = new ChiptuneEngine();
+
+    /**
+     * 2. RENDERIZADOR DE MATRICES PIXEL ART A SVG NÍTIDO (crispEdges)
+     * Convierte cuadrículas de caracteres en rectángulos SVG perfectos.
+     */
+    function createPixelSVG(grid, palette, extraClass = 'w-full h-full') {
+      const rows = grid.length;
+      const cols = grid[0].length;
+      let rects = '';
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const ch = grid[y][x];
+          if (ch !== '.' && palette[ch]) {
+            rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${palette[ch]}" />`;
+          }
+        }
+      }
+      return `<svg class="${extraClass}" viewBox="0 0 ${cols} ${rows}" shape-rendering="crispEdges">${rects}</svg>`;
+    }
+
+    /**
+     * 3. LAS 7 FLORES PIXELADAS (MATRICES 12x12 PARA CABEZAS)
+     */
+    const PIXEL_FLOWERS = [
+      {
+        id: 'rosa',
+        name: 'Rosa',
+        color: '#e63946',
+        grid: [
+          '....kkkk....',
+          '..kkrrrrkk..',
+          '.krrRRRRrrk.',
+          'krRRkkkkRRrk',
+          'krRkrrrrkRrk',
+          'krRkrrRRkRrk',
+          '.krRkkkkRrk.',
+          '.krrRRRRrrk.',
+          '..kkrrrrkk..',
+          '....kkkk....'
+        ],
+        palette: { k: '#2c243b', r: '#c9184a', R: '#ff4d6d' }
+      },
+      {
+        id: 'girasol',
+        name: 'Girasol',
+        color: '#ffb703',
+        grid: [
+          '...kk..kk...',
+          '.kkyykkYYkk.',
+          'kyYYkkkkYYyk',
+          'kyYkbbbbkYyk',
+          'kYYkbbbbkYYk',
+          'kYYkbbbbkYYk',
+          'kyYkbbbbkYyk',
+          'kyYYkkkkYYyk',
+          '.kkyykkYYkk.',
+          '...kk..kk...'
+        ],
+        palette: { k: '#2c243b', y: '#fb8500', Y: '#ffd166', b: '#582f0e' }
+      },
+      {
+        id: 'tulipan',
+        name: 'Tulipán',
+        color: '#ff4d8d',
+        grid: [
+          '..kk.kk.kk..',
+          '.kppkppkppk.',
+          'kpPPpPPpPPpk',
+          'kpPPpPPpPPpk',
+          'kpPPpPPpPPpk',
+          '.kpPPPPPPpk.',
+          '.kppPPPPppk.',
+          '..kppppppk..',
+          '...kkkkkk...',
+          '............'
+        ],
+        palette: { k: '#2c243b', p: '#d90429', P: '#ff758f' }
+      },
+      {
+        id: 'margarita',
+        name: 'Margarita',
+        color: '#ffffff',
+        grid: [
+          '....kkkk....',
+          '..kkwwwwkk..',
+          '.kwwWWWWwwk.',
+          'kwWWkkkkWWwk',
+          'kwWkyyyyKWwk',
+          'kwWkyYYYkWwk',
+          'kwWWkkkkWWwk',
+          '.kwwWWWWwwk.',
+          '..kkwwwwkk..',
+          '....kkkk....'
+        ],
+        palette: { k: '#2c243b', w: '#dce4ec', W: '#ffffff', y: '#f77f00', Y: '#fcbf49' }
+      },
+      {
+        id: 'lavanda',
+        name: 'Lavanda',
+        color: '#9d4edd',
+        grid: [
+          '....kkkk....',
+          '...kvVVvk...',
+          '..kvVVVVvk..',
+          '...kkvvkk...',
+          '..kvVVVVvk..',
+          '..kvVVVVvk..',
+          '...kkvvkk...',
+          '..kvVVVVvk..',
+          '...kvVVvk...',
+          '....kkkk....'
+        ],
+        palette: { k: '#2c243b', v: '#7b2cbf', V: '#c77dff' }
+      },
+      {
+        id: 'gracidea',
+        name: 'Gracidea',
+        color: '#ff85a1',
+        grid: [
+          '..kk....kk..',
+          '.kppk..kppk.',
+          'kpPPpkkpPPpk',
+          'kpPPyyyyPPpk',
+          '.kkpyYYYpkk.',
+          'kpPPyyyyPPpk',
+          'kpPPpkkpPPpk',
+          '.kppk..kppk.',
+          '..kk....kk..',
+          '............'
+        ],
+        palette: { k: '#2c243b', p: '#ff7096', P: '#ffb3c6', y: '#ffd166', Y: '#ffffff' }
+      },
+      {
+        id: 'campanilla',
+        name: 'Campanilla',
+        color: '#4cc9f0',
+        grid: [
+          '....kkkk....',
+          '..kkbbbbkk..',
+          '.kbBBBBBBbk.',
+          'kbBBbwwbBBbk',
+          'kbBBbwwbBBbk',
+          'kbBBBBBBBBbk',
+          '.kbbBBBBbbk.',
+          '.k.kbbbbk.k.',
+          '....kkkk....',
+          '............'
+        ],
+        palette: { k: '#2c243b', b: '#0096c7', B: '#48cae4', w: '#caf0f8' }
+      }
+    ];
+
+    /**
+     * Genera la flor pixelada completa con tallo y hojas verdes
+     */
+    function buildFullPixelFlowerSVG(flower, sizeClass = 'w-16 h-20') {
+      const stemGrid = [
+        '.....kk.....',
+        '....kggk....',
+        '..kkkggkkk..',
+        '.kgGGggGGgk.',
+        '.kggkggkggk.',
+        '..kk.gg.kk..',
+        '....kggk....',
+        '....kggk....'
+      ];
+      const stemPalette = { k: '#2c243b', g: '#38b000', G: '#70e000' };
+      const combinedGrid = [...flower.grid, ...stemGrid];
+      const combinedPalette = { ...flower.palette, ...stemPalette };
+      return createPixelSVG(combinedGrid, combinedPalette, sizeClass);
+    }
+
+    /**
+     * 4. SPRITES PIXEL ART DE POKÉMON ADORABLES (16x16)
+     */
+    const POKEMON_FRIENDS = [
+      {
+        id: 'bulbasaur',
+        name: 'Bulbasaur',
+        pitch: 0.9,
+        quotes: [
+          '¡Bulbasaur! ¡Usa Dulce Aroma para hacer brotar flores!',
+          '¡Bulbasaur riega con cariño los brotes del jardín!',
+          '¡Bulba-bulba! ¡Tu ramo va a quedar súper bonito!'
+        ],
+        grid: [
+          '.....kkkkkk.....',
+          '....kgGGGGgk....',
+          '...kgGGggGGgk...',
+          '..kkkkkkkkkkkk..',
+          '.kccCCccccCCcck.',
+          'kcCCccCCCCccCCck',
+          'kcCrrCccccCrrCck',
+          'kcCrrCccccCrrCck',
+          'kccCCcckkccCCcck',
+          '.kcccccccccccck.',
+          '.kcckcccccckcck.',
+          '.kcckcccccckcck.',
+          '..kk........kk..'
+        ],
+        palette: { k: '#2c243b', g: '#2d6a4f', G: '#52b788', c: '#48cae4', C: '#90e0ef', r: '#e63946' }
+      },
+      {
+        id: 'pikachu',
+        name: 'Pikachu',
+        pitch: 1.35,
+        quotes: [
+          '¡Pika-Pikachu! ¡Qué flores tan brillantes encontraste!',
+          '¡Pika-pi! ¡Pikachu está emocionado por abrir la cajita!',
+          '¡Chuu~! ¡Las flores pixeladas huelen delicioso!'
+        ],
+        grid: [
+          '.kk..........kk.',
+          'kyyk........kyyk',
+          'kyYYk......kYYyk',
+          '.kyYYkkkkkkYYyk.',
+          '.kYYYYYYYYYYYYk.',
+          'kYYYYkYYYYkYYYYk',
+          'kYYYYkYYYYkYYYYk',
+          'kYYrrYYYYYYrrYYk',
+          'kYYrrYYkkYYrrYYk',
+          '.kYYYYYYYYYYYYk.',
+          '..kYYYYYYYYYYk..',
+          '..kyyYYYYYYyyk..',
+          '...kk......kk...'
+        ],
+        palette: { k: '#2c243b', y: '#f77f00', Y: '#ffd166', r: '#e63946' }
+      },
+      {
+        id: 'shaymin',
+        name: 'Shaymin',
+        pitch: 1.5,
+        quotes: [
+          '¡Shaymin! ¡La Flor Gracidea representa la gratitud!',
+          '¡Shaymin esparce polvo brillante sobre tu ramo!',
+          '¡Qué lindo jardín has cultivado hoy!'
+        ],
+        grid: [
+          '....kkkkkkkk....',
+          '..kkgGGGGGGgkk..',
+          '.kgGGgppppgGGgk.',
+          'kgGGGpPPPPpGGGgk',
+          'kgGGGgpPPpgGGGgk',
+          'kwwwwGGGGGGwwwwk',
+          'kwkwwwwwkwwwwwkk',
+          'kwwwwwwwwwwwwwwk',
+          '.kwwwwwwwwwwwwk.',
+          '..kkwwkkkkwwkk..',
+          '....kk....kk....'
+        ],
+        palette: { k: '#2c243b', g: '#38b000', G: '#70e000', p: '#ff4d8d', P: '#ffb3c6', w: '#ffffff' }
+      },
+      {
+        id: 'eevee',
+        name: 'Eevee',
+        pitch: 1.15,
+        quotes: [
+          '¡Eevee! ¡Mueve su esponjosa cola entre las margaritas!',
+          '¡Vui-vui! ¡Eevee encontró un pétalo dorado!',
+          '¡Eevee te acompaña en tu aventura floral!'
+        ],
+        grid: [
+          '.kk..........kk.',
+          'kbbk........kbbk',
+          'kbBBk......kBBbk',
+          '.kbBBkkkkkkBBbk.',
+          '.kBBBBBBBBBBBBk.',
+          'kBBBBkBBBBkBBBBk',
+          'kBBBBkBBBBkBBBBk',
+          'kBBBBBBBBBBBBBBk',
+          '.kcccccccccccck.',
+          'kcCCCCCCCCCCCCck',
+          '.kccBBBBBBBBcck.',
+          '..kbbk....kbbk..',
+          '...kk......kk...'
+        ],
+        palette: { k: '#2c243b', b: '#7f4f24', B: '#b08968', c: '#ede0d4', C: '#fffdf5' }
+      },
+      {
+        id: 'chikorita',
+        name: 'Chikorita',
+        pitch: 1.25,
+        quotes: [
+          '¡Chiko-chiko! ¡Su hojita detecta el aroma de las rosas!',
+          '¡Chikorita gira feliz alrededor de los girasoles!',
+          '¡Chiko~! ¡Ya casi tienes todas las flores!'
+        ],
+        grid: [
+          '.....kkkkkk.....',
+          '....kgGGGGgk....',
+          '...kgGGggGGgk...',
+          '....kkkkkk......',
+          '....kllllllk....',
+          '...kllllllllk...',
+          '...klrrllrrlk...',
+          '...klrrllrrlk...',
+          '....kllllllk....',
+          '...kggllllggk...',
+          '...kllllllllk...',
+          '....kllkkllk....',
+          '.....kk..kk.....'
+        ],
+        palette: { k: '#2c243b', g: '#2b9348', G: '#55a630', l: '#b5e48c', r: '#e63946' }
+      }
+    ];
+
+    /**
+     * 5. RAMO COMPLETO PIXEL ART (CON LAS 7 FLORES EN CONO ARTESANAL Y LAZO)
+     */
+    function buildFullPixelBouquetSVG() {
+      const positions = [
+        { f: PIXEL_FLOWERS[4], x: 6,  y: 8  }, // Lavanda
+        { f: PIXEL_FLOWERS[2], x: 26, y: 8  }, // Tulipán
+        { f: PIXEL_FLOWERS[1], x: 11, y: 3  }, // Girasol
+        { f: PIXEL_FLOWERS[6], x: 21, y: 3  }, // Campanilla
+        { f: PIXEL_FLOWERS[3], x: 5,  y: 15 }, // Margarita
+        { f: PIXEL_FLOWERS[5], x: 27, y: 15 }, // Gracidea
+        { f: PIXEL_FLOWERS[0], x: 16, y: 11 }  // Rosa central
+      ];
+
+      let flowersSVG = '';
+      positions.forEach(pos => {
+        const g = pos.f.grid;
+        const p = pos.f.palette;
+        for (let r = 0; r < g.length; r++) {
+          for (let c = 0; c < g[0].length; c++) {
+            const ch = g[r][c];
+            if (ch !== '.' && p[ch]) {
+              flowersSVG += `<rect x="${pos.x + c}" y="${pos.y + r}" width="1" height="1" fill="${p[ch]}" />`;
+            }
+          }
+        }
+      });
+
+      return `
+        <svg class="w-full h-auto drop-shadow-xl" viewBox="0 0 44 48" shape-rendering="crispEdges">
+          <!-- Follaje verde trasero -->
+          <rect x="8" y="6" width="28" height="18" fill="#2b9348" />
+          <rect x="10" y="4" width="24" height="20" fill="#55a630" />
+          <rect x="4" y="12" width="36" height="12" fill="#80b918" />
+
+          <!-- Papel kraft trasero del ramo -->
+          <polygon points="6,18 22,8 38,18 28,42 16,42" fill="#ddb892" />
+
+          <!-- Las 7 flores pixeladas -->
+          ${flowersSVG}
+
+          <!-- Cono frontal de papel crema pixelado -->
+          <rect x="8" y="23" width="28" height="4" fill="#faedcd" />
+          <rect x="10" y="27" width="24" height="4" fill="#f5ebe0" />
+          <rect x="12" y="31" width="20" height="4" fill="#e3d5ca" />
+          <rect x="14" y="35" width="16" height="4" fill="#d5bdaf" />
+          <rect x="16" y="39" width="12" height="3" fill="#b08968" />
+
+          <!-- Tallos verdes asomando abajo -->
+          <rect x="17" y="42" width="2" height="5" fill="#2b9348" />
+          <rect x="21" y="42" width="2" height="5" fill="#55a630" />
+          <rect x="25" y="42" width="2" height="5" fill="#2b9348" />
+
+          <!-- Lazo rojo Poké-cinta atando el ramo -->
+          <rect x="15" y="32" width="14" height="3" fill="#2c243b" />
+          <rect x="16" y="33" width="12" height="1" fill="#e63946" />
+          <rect x="17" y="30" width="4" height="5" fill="#e63946" />
+          <rect x="23" y="30" width="4" height="5" fill="#e63946" />
+          <rect x="20" y="31" width="4" height="4" fill="#ff758f" />
+          <rect x="18" y="35" width="2" height="4" fill="#c9184a" />
+          <rect x="24" y="35" width="2" height="4" fill="#c9184a" />
+        </svg>
+      `;
+    }
+
+    /**
+     * 6. ESTADO Y LÓGICA DEL JUEGO
+     */
+    const state = {
+      collected: new Set(),
+      activeFlowers: new Map(),
+      spawnInterval: null,
+      butterflyInterval: null,
+      boxTaps: 0,
+      boxOpened: false,
+      dedication: "¡Para ti, con mucho cariño! Cada flor pixelada es un deseo bonito."
+    };
+
+    const screenStart = document.getElementById('screen-start');
+    const screenGarden = document.getElementById('screen-garden');
+    const screenGift = document.getElementById('screen-gift');
+    const basketSlots = document.getElementById('basket-slots');
+    const flowerCounter = document.getElementById('flower-counter');
+    const flowersLayer = document.getElementById('flowers-layer');
+    const pokemonLayer = document.getElementById('pokemon-layer');
+    const fxLayer = document.getElementById('fx-layer');
+    const pokeDialogText = document.getElementById('poke-dialog-text');
+
+    function setDialog(msg) {
+      pokeDialogText.textContent = msg;
+    }
+
+    // Decoración inicial en pantalla de título y escenario
+    function initPixelScenery() {
+      // Pokébola + Gracidea en título
+      const pokeBallSVG = createPixelSVG([
+        '...kkkkkk...',
+        '..krrrrrrk..',
+        '.krrrrrrrrk.',
+        'krrrrrrrrrrk',
+        'krrrrkkrrrrk',
+        'kkkkkwwkkkkk',
+        'kwwwwkkwwwwk',
+        'kwwwwwwwwwwk',
+        '.kwwwwwwwwk.',
+        '..kwwwwwwk..',
+        '...kkkkkk...'
+      ], { k: '#2c243b', r: '#e63946', w: '#ffffff' }, 'w-11 h-11');
+
+      const gracideaIcon = createPixelSVG(PIXEL_FLOWERS[5].grid, PIXEL_FLOWERS[5].palette, 'w-12 h-10');
+      document.getElementById('start-pixel-emblem').innerHTML = pokeBallSVG + gracideaIcon;
+
+      // Árboles pixelados en el horizonte
+      const treeGrid = [
+        '...kkkkkk...',
+        '..kgGGGGgk..',
+        '.kgGGGGGGgk.',
+        'kgGGGggGGGgk',
+        'kgGGGGGGGGgk',
+        '.kggGGGGggk.',
+        '..kkggggkk..',
+        '....kbbk....',
+        '....kbbk....',
+        '...kkbbkk...'
+      ];
+      const treePal = { k: '#2c243b', g: '#2b9348', G: '#55a630', b: '#7f4f24' };
+      const treesRow = document.getElementById('pixel-trees-row');
+      treesRow.innerHTML = Array.from({ length: 5 }).map(() =>
+        `<div class="w-14 h-14 md:w-20 md:h-20">${createPixelSVG(treeGrid, treePal)}</div>`
+      ).join('');
+
+      // Briznas de hierba alta
+      const grassPatchSVG = createPixelSVG([
+        '.k..k..k.',
+        'kg.kg.kg.',
+        'kGkkGkkGk',
+        'kGGGGGGGk'
+      ], { k: '#2c243b', g: '#38b000', G: '#70e000' }, 'w-8 h-4');
+
+      let patchesHTML = '';
+      for (let i = 0; i < 14; i++) {
+        const left = (i * 7.2 + 2) % 92;
+        const top = 12 + (i % 5) * 18;
+        patchesHTML += `<div class="absolute opacity-80" style="left:${left}%; top:${top}%;">${grassPatchSVG}</div>`;
+      }
+      document.getElementById('tall-grass-patches').innerHTML = patchesHTML;
+    }
+
+    // Renderizar HUD superior de 7 flores
+    function renderBasketHUD() {
+      basketSlots.innerHTML = PIXEL_FLOWERS.map(flower => {
+        const has = state.collected.has(flower.id);
+        return `
+          <div id="slot-${flower.id}"
+            class="flex flex-col items-center justify-center p-1 border-2 transition-all ${
+              has
+                ? 'bg-[#fff3d6] border-[#2c243b]'
+                : 'bg-[#e8dcc5]/60 border-dashed border-[#8d8199] opacity-55'
+            }">
+            <div class="w-7 h-6 md:w-9 md:h-8 ${has ? '' : 'grayscale contrast-50 opacity-40'}">
+              ${createPixelSVG(flower.grid, flower.palette)}
+            </div>
+            <span class="font-pixel-body text-sm md:text-base leading-none mt-0.5 truncate max-w-full ${
+              has ? 'text-[#2c243b] font-bold' : 'text-[#6b5b7b]'
+            }">
+              ${flower.name}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      flowerCounter.textContent = `${state.collected.size}/7`;
+    }
+
+    // Colocar los 5 Pokémon amigos en el jardín
+    function spawnGardenPokemon() {
+      pokemonLayer.innerHTML = '';
+      const spots = [
+        { left: '8%',  top: '14%' },
+        { left: '78%', top: '16%' },
+        { left: '10%', top: '66%' },
+        { left: '76%', top: '64%' },
+        { left: '44%', top: '10%' }
+      ];
+
+      POKEMON_FRIENDS.forEach((poke, idx) => {
+        const spot = spots[idx % spots.length];
+        const el = document.createElement('div');
+        el.className = 'poke-sprite-btn flex flex-col items-center';
+        el.style.left = spot.left;
+        el.style.top = spot.top;
+
+        el.innerHTML = `
+          <div class="w-12 h-12 md:w-16 md:h-16 pixel-bob" style="animation-delay:${idx * 0.25}s;">
+            ${createPixelSVG(poke.grid, poke.palette)}
+          </div>
+          <span class="px-1.5 bg-[#2c243b] text-white font-pixel-body text-sm leading-none">
+            ${poke.name}
+          </span>
+        `;
+
+        const interactPoke = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          chiptune.playPokeCry(poke.pitch);
+          const quote = poke.quotes[Math.floor(Math.random() * poke.quotes.length)];
+          setDialog(quote);
+
+          const rect = el.getBoundingClientRect();
+          spawnPixelHearts(rect.left + rect.width / 2, rect.top);
+        };
+
+        el.addEventListener('click', interactPoke);
+        el.addEventListener('touchstart', interactPoke, { passive: false });
+        pokemonLayer.appendChild(el);
+      });
+    }
+
+    // Iniciar aventura
+    function startAdventure() {
+      chiptune.init();
+      chiptune.playItemGet(1);
+
+      const customMsg = document.getElementById('input-dedication-start').value.trim();
+      if (customMsg) {
+        state.dedication = customMsg;
+      }
+
+      state.collected.clear();
+      state.activeFlowers.clear();
+      flowersLayer.innerHTML = '';
+      fxLayer.innerHTML = '';
+
+      renderBasketHUD();
+      spawnGardenPokemon();
+      setDialog('¡Toca las 7 flores pixeladas para armar tu ramo!');
+
+      screenStart.classList.add('hidden');
+      screenGift.classList.add('hidden');
+      screenGarden.classList.remove('hidden');
+
+      // Brotar flores iniciales
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => spawnPixelFlower(), i * 200);
+      }
+
+      clearInterval(state.spawnInterval);
+      state.spawnInterval = setInterval(() => {
+        if (state.collected.size >= PIXEL_FLOWERS.length) return;
+        if (state.activeFlowers.size < 4) {
+          spawnPixelFlower();
+        }
+      }, 950);
+
+      // Mariposas Butterfree pixeladas volando
+      clearInterval(state.butterflyInterval);
+      spawnPixelButterfly();
+      state.butterflyInterval = setInterval(spawnPixelButterfly, 4800);
+    }
+
+    // Brotar una flor pixelada faltante en zona segura
+    function spawnPixelFlower() {
+      const missing = PIXEL_FLOWERS.filter(f => !state.collected.has(f.id) && !state.activeFlowers.has(f.id));
+      if (missing.length === 0) return;
+
+      const flower = missing[Math.floor(Math.random() * missing.length)];
+      const rect = flowersLayer.getBoundingClientRect();
+
+      const marginX = 56;
+      const minY = Math.max(45, rect.height * 0.22);
+      const maxY = Math.max(minY + 50, rect.height - 95);
+
+      let x, y, tries = 0;
+      do {
+        x = marginX + Math.random() * Math.max(50, rect.width - marginX * 2 - 55);
+        y = minY + Math.random() * (maxY - minY);
+        tries++;
+      } while (isColliding(x, y) && tries < 15);
+
+      const node = document.createElement('div');
+      node.className = 'flower-pixel-node flex flex-col items-center';
+      node.style.left = `${x}px`;
+      node.style.top = `${y}px`;
+
+      node.innerHTML = `
+        <div class="pixel-bob" style="animation-delay:${(Math.random() * 0.8).toFixed(2)}s;">
+          ${buildFullPixelFlowerSVG(flower, 'w-14 h-18 md:w-16 md:h-20')}
+        </div>
+        <span class="px-1.5 bg-[#fffdf5] border-2 border-[#2c243b] font-pixel-body text-base leading-none text-[#2c243b]">
+          ${flower.name}
+        </span>
+      `;
+
+      const onPick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        collectPixelFlower(flower, node);
+      };
+
+      node.addEventListener('click', onPick);
+      node.addEventListener('touchstart', onPick, { passive: false });
+
+      flowersLayer.appendChild(node);
+      state.activeFlowers.set(flower.id, node);
+    }
+
+    function isColliding(x, y) {
+      for (const el of state.activeFlowers.values()) {
+        const ex = parseFloat(el.style.left);
+        const ey = parseFloat(el.style.top);
+        if (Math.hypot(ex - x, ey - y) < 82) return true;
+      }
+      return false;
+    }
+
+    // Recolectar flor pixelada
+    function collectPixelFlower(flower, node) {
+      if (state.collected.has(flower.id)) return;
+
+      state.collected.add(flower.id);
+      state.activeFlowers.delete(flower.id);
+
+      chiptune.playItemGet(state.collected.size);
+      setDialog(`¡Has recogido una ${flower.name} Pixel! (${state.collected.size}/7)`);
+
+      const startRect = node.getBoundingClientRect();
+      node.remove();
+
+      spawnPixelSparks(startRect.left + startRect.width / 2, startRect.top + startRect.height / 2, flower.color);
+
+      // Vuelo pixelado hacia su casilla en el HUD
+      const slotEl = document.getElementById(`slot-${flower.id}`);
+      const targetRect = slotEl.getBoundingClientRect();
+
+      const flyer = document.createElement('div');
+      flyer.className = 'fixed z-50 w-10 h-10 pointer-events-none transition-all duration-300 ease-linear';
+      flyer.style.left = `${startRect.left}px`;
+      flyer.style.top = `${startRect.top}px`;
+      flyer.innerHTML = createPixelSVG(flower.grid, flower.palette);
+      fxLayer.appendChild(flyer);
+
+      requestAnimationFrame(() => {
+        flyer.style.left = `${targetRect.left + 8}px`;
+        flyer.style.top = `${targetRect.top + 4}px`;
+        flyer.style.transform = 'scale(0.7)';
+      });
+
+      setTimeout(() => {
+        flyer.remove();
+        renderBasketHUD();
+
+        if (state.collected.size >= PIXEL_FLOWERS.length) {
+          finishCollectionPhase();
+        } else if (state.activeFlowers.size < 3) {
+          spawnPixelFlower();
+        }
+      }, 320);
+    }
+
+    // Chispas cuadradas 8-bit
+    function spawnPixelSparks(cx, cy, color) {
+      for (let i = 0; i < 8; i++) {
+        const spark = document.createElement('div');
+        const angle = (Math.PI * 2 * i) / 8;
+        const dist = 32 + Math.random() * 24;
+        spark.className = 'fixed w-2.5 h-2.5 border border-[#2c243b] pointer-events-none transition-all duration-300';
+        spark.style.left = `${cx}px`;
+        spark.style.top = `${cy}px`;
+        spark.style.backgroundColor = i % 2 === 0 ? color : '#ffd166';
+        fxLayer.appendChild(spark);
+
+        requestAnimationFrame(() => {
+          spark.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px)`;
+          spark.style.opacity = '0';
+        });
+
+        setTimeout(() => spark.remove(), 330);
+      }
+    }
+
+    // Corazoncitos pixelados al acariciar un Pokémon
+    function spawnPixelHearts(cx, cy) {
+      const heartSVG = createPixelSVG([
+        '.kk.kk.',
+        'krrkrrk',
+        'krrrrrk',
+        '.krrrk.',
+        '..krk..',
+        '...k...'
+      ], { k: '#2c243b', r: '#e63946' }, 'w-5 h-5');
+
+      for (let i = 0; i < 3; i++) {
+        const h = document.createElement('div');
+        h.className = 'fixed pointer-events-none transition-all duration-500';
+        h.style.left = `${cx - 10 + (i - 1) * 16}px`;
+        h.style.top = `${cy - 10}px`;
+        h.innerHTML = heartSVG;
+        fxLayer.appendChild(h);
+
+        requestAnimationFrame(() => {
+          h.style.transform = `translateY(${-28 - i * 8}px)`;
+          h.style.opacity = '0';
+        });
+
+        setTimeout(() => h.remove(), 520);
+      }
+    }
+
+    // Mariposas Butterfree pixeladas cruzando el cielo
+    function spawnPixelButterfly() {
+      if (screenGarden.classList.contains('hidden')) return;
+      const bfly = document.createElement('div');
+      const fromLeft = Math.random() > 0.5;
+      bfly.className = 'absolute pointer-events-none w-9 h-8';
+      bfly.style.top = `${25 + Math.random() * 45}%`;
+      bfly.style.left = fromLeft ? '-40px' : 'calc(100% + 40px)';
+      bfly.innerHTML = createPixelSVG([
+        'kk.....kk',
+        'kwwk.kwwk',
+        'kwkwwwkwk',
+        '.kwwbwwk.',
+        '.kwkbbwk.',
+        '..kk.kk..'
+      ], { k: '#2c243b', w: '#ffffff', b: '#7209b7' });
+
+      pokemonLayer.appendChild(bfly);
+
+      const anim = bfly.animate([
+        { transform: 'translate(0, 0)' },
+        { transform: `translate(${fromLeft ? '50vw' : '-50vw'}, -18px)` },
+        { transform: `translate(${fromLeft ? 'calc(100vw + 80px)' : 'calc(-100vw - 80px)'}, 6px)` }
+      ], { duration: 8500, easing: 'linear' });
+
+      anim.onfinish = () => bfly.remove();
+    }
+
+    /**
+     * 7. FASE FINAL: POKÉ-CAJITA SORPRESA Y RAMO PIXEL
+     */
+    function finishCollectionPhase() {
+      clearInterval(state.spawnInterval);
+      clearInterval(state.butterflyInterval);
+
+      setDialog('¡Genial! ¡Tienes las 7 flores! Preparando tu cajita sorpresa...');
+
+      setTimeout(() => {
+        screenGarden.classList.add('hidden');
+        setupGiftStage();
+        screenGift.classList.remove('hidden');
+      }, 950);
+    }
+
+    function setupGiftStage() {
+      state.boxTaps = 0;
+      state.boxOpened = false;
+
+      const giftPrompt = document.getElementById('gift-prompt');
+      const tapInstruction = document.getElementById('tap-instruction');
+      const progressBar = document.getElementById('box-progress-bar');
+      const lid = document.getElementById('gift-box-lid');
+      const bouquetContainer = document.getElementById('bouquet-container');
+      const finalCard = document.getElementById('final-card-panel');
+      const magicHalo = document.getElementById('magic-halo');
+
+      giftPrompt.classList.remove('hidden');
+      tapInstruction.textContent = 'Toca la Poké-Cajita para abrirla (0/3)';
+      progressBar.style.width = '0%';
+
+      lid.classList.remove('lid-pixel-opened');
+      bouquetContainer.classList.add('hidden');
+      bouquetContainer.classList.remove('bouquet-pixel-risen');
+      bouquetContainer.innerHTML = buildFullPixelBouquetSVG();
+
+      // Renderizar Pikachu y Shaymin celebrando junto a la caja
+      document.getElementById('celebrate-pikachu').innerHTML = createPixelSVG(POKEMON_FRIENDS[1].grid, POKEMON_FRIENDS[1].palette);
+      document.getElementById('celebrate-shaymin').innerHTML = createPixelSVG(POKEMON_FRIENDS[2].grid, POKEMON_FRIENDS[2].palette);
+
+      magicHalo.classList.add('hidden');
+      finalCard.classList.add('hidden', 'opacity-0', 'translate-y-3');
+      document.getElementById('dedication-editor').classList.add('hidden');
+      document.getElementById('dedication-display').textContent = `"${state.dedication}"`;
+    }
+
+    const giftStage = document.getElementById('gift-stage');
+    giftStage.addEventListener('click', () => {
+      if (state.boxOpened) return;
+
+      state.boxTaps++;
+      chiptune.playBoxCharge(state.boxTaps);
+
+      giftStage.classList.remove('shake-pixel');
+      void giftStage.offsetWidth;
+      giftStage.classList.add('shake-pixel');
+
+      const pct = Math.min(100, Math.round((state.boxTaps / 3) * 100));
+      document.getElementById('box-progress-bar').style.width = `${pct}%`;
+      document.getElementById('tap-instruction').textContent = `Toca la Poké-Cajita para abrirla (${state.boxTaps}/3)`;
+
+      if (state.boxTaps >= 3) {
+        openPixelGiftBox();
+      }
+    });
+
+    function openPixelGiftBox() {
+      state.boxOpened = true;
+      chiptune.playFanfare();
+
+      document.getElementById('gift-prompt').classList.add('hidden');
+      document.getElementById('gift-box-lid').classList.add('lid-pixel-opened');
+
+      setTimeout(() => {
+        document.getElementById('magic-halo').classList.remove('hidden');
+        const bouquet = document.getElementById('bouquet-container');
+        bouquet.classList.remove('hidden');
+        bouquet.classList.add('bouquet-pixel-risen');
+        launchPixelConfetti();
+      }, 240);
+
+      setTimeout(() => {
+        const card = document.getElementById('final-card-panel');
+        card.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          card.classList.remove('opacity-0', 'translate-y-3');
+        });
+      }, 950);
+    }
+
+    // Confeti cuadrado estilo 8-bit
+    function launchPixelConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#e63946', '#ffd166', '#ff758f', '#4cc9f0', '#70e000', '#c77dff', '#ffffff'];
+      const squares = Array.from({ length: 80 }).map(() => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 120,
+        y: canvas.height * 0.46,
+        vx: (Math.random() - 0.5) * 10,
+        vy: -5 - Math.random() * 8,
+        size: 8,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = 0;
+
+        squares.forEach(s => {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.24;
+          if (s.y < canvas.height + 20) alive++;
+
+          ctx.fillStyle = '#2c243b';
+          ctx.fillRect(Math.round(s.x) - 1, Math.round(s.y) - 1, s.size + 2, s.size + 2);
+          ctx.fillStyle = s.color;
+          ctx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
+        });
+
+        frames++;
+        if (alive > 0 && frames < 220) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    /**
+     * 8. EVENTOS DE BOTONES
+     */
+    document.getElementById('btn-start-game').addEventListener('click', startAdventure);
+    document.getElementById('btn-replay').addEventListener('click', startAdventure);
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      const muted = chiptune.toggleMute();
+      document.getElementById('icon-sound-on').classList.toggle('hidden', muted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !muted);
+    });
+
+    document.getElementById('btn-edit-dedication').addEventListener('click', () => {
+      const editor = document.getElementById('dedication-editor');
+      const input = document.getElementById('input-dedication-final');
+      input.value = state.dedication;
+      editor.classList.toggle('hidden');
+      if (!editor.classList.contains('hidden')) input.focus();
+    });
+
+    document.getElementById('btn-save-dedication').addEventListener('click', () => {
+      const val = document.getElementById('input-dedication-final').value.trim();
+      if (val) {
+        state.dedication = val;
+        document.getElementById('dedication-display').textContent = `"${state.dedication}"`;
+      }
+      document.getElementById('dedication-editor').classList.add('hidden');
+      chiptune.playItemGet(3);
+    });
+
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    window.onload = () => {
+      initPixelScenery();
+    };
+  </script>
+</body>
+</html>
